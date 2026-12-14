@@ -1,0 +1,15 @@
+services:
+  peso-blue:
+    build: .
+    image: peso-blue:latest
+    container_name: peso-blue
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
