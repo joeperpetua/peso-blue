@@ -1,7 +1,7 @@
 FROM node:24-alpine
 
 ENV NODE_ENV=production \
-    PORT=8080
+    PORT=8090
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ RUN chmod -R u=rwX,go=rX /app
 
 USER node
 
-EXPOSE 8080
+EXPOSE 8090
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

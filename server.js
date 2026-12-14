@@ -2,7 +2,7 @@ const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const PORT = Number(process.env.PORT) || 8080;
+const PORT = Number(process.env.PORT) || 8090;
 const BNA_URL = "https://bna.com.ar/Cotizador/HistoricoPrincipales";
 const EURO_ID = 12;
 const CACHE_MS = 60 * 1000;
