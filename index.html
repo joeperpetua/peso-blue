@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Peso Blue</title>
 <meta name="description" content="Conversor ARS ⇄ EUR con cotización oficial BNA y euro blue">
-<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="theme-color" content="#0f1115">
+<script>
+  (() => {
+    const saved = localStorage.getItem("peso-blue:theme");
+    const theme = saved === "light" || saved === "dark" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+    document.getElementById("theme-color").content = theme === "dark" ? "#0f1115" : "#f2f4f7";
+  })();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Peso Blue">
@@ -27,26 +33,30 @@
     --line: #e2e6ec;
     --accent: #1d4ed8;
     --oficial: #1d4ed8;
+    --oficial-bg: rgba(29, 78, 216, .1);
     --blue: #0e7490;
+    --blue-bg: rgba(14, 116, 144, .12);
     --err: #b91c1c;
     --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+    color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1f2430;
-      --key: #1b1f27;
-      --key-press: #2a303c;
-      --text: #e8eaee;
-      --muted: #9097a3;
-      --line: #262b36;
-      --accent: #7aa2ff;
-      --oficial: #7aa2ff;
-      --blue: #5fc9dd;
-      --err: #f87171;
-      --shadow: none;
-    }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f2430;
+    --key: #1b1f27;
+    --key-press: #2a303c;
+    --text: #e8eaee;
+    --muted: #9097a3;
+    --line: #262b36;
+    --accent: #7aa2ff;
+    --oficial: #7aa2ff;
+    --oficial-bg: rgba(122, 162, 255, .16);
+    --blue: #5fc9dd;
+    --blue-bg: rgba(95, 201, 221, .16);
+    --err: #f87171;
+    --shadow: none;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -110,6 +120,8 @@
   }
   .icon-btn:active { background: var(--surface-2); }
   .icon-btn svg { width: 22px; height: 22px; }
+  .bar-actions { display: flex; align-items: center; gap: 2px; }
+  :root[data-theme="dark"] .icon-moon, :root:not([data-theme="dark"]) .icon-sun { display: none; }
   .spinning svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -192,6 +204,8 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   #card-oficial .dot { background: var(--oficial); }
   #card-blue .dot { background: var(--blue); }
+  #card-oficial { --sel: var(--oficial); --sel-bg: var(--oficial-bg); }
+  #card-blue { --sel: var(--blue); --sel-bg: var(--blue-bg); }
   .rate-name { font-weight: 650; }
   .src { color: var(--muted); font-size: .75rem; text-decoration: none; }
   a.src:hover { text-decoration: underline; color: var(--accent); }
@@ -208,11 +222,27 @@
     line-height: 1.25;
     color: var(--muted);
   }
-  .rate-meta > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .rate-meta > div:nth-child(2) { text-align: center; }
-  .rate-meta > div:nth-child(3) { text-align: right; }
-  .rate-meta b { color: var(--text); font-weight: 600; font-size: .8rem; }
-  .rate-meta .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rate-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 4px 8px;
+    margin: -4px -8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: inherit;
+    text-align: left;
+    transition: background .15s ease, color .15s ease;
+  }
+  .rate-opt:nth-child(2) { text-align: center; align-items: center; }
+  .rate-opt:nth-child(3) { text-align: right; align-items: flex-end; }
+  .rate-opt b { color: var(--text); font-weight: 600; font-size: .8rem; }
+  .rate-opt:active { background: var(--surface-2); }
+  .rate-opt[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel); }
+  .rate-opt[aria-pressed="true"] b { color: var(--sel); }
   .err { color: var(--err); font-size: .78rem; margin-top: 6px; }
   .meta {
     display: flex;
@@ -273,9 +303,15 @@
 <div class="app">
   <header class="bar">
     <div class="brand"><img src="/icons/icon-192.png" alt="" onerror="this.remove()">Peso Blue</div>
+    <div class="bar-actions">
+    <button id="theme" class="icon-btn" type="button" aria-label="Cambiar tema">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+    </button>
     <button id="refresh" class="icon-btn" type="button" aria-label="Actualizar cotizaciones">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
+    </div>
   </header>
 
   <section class="entry">
@@ -308,10 +344,10 @@
         <span class="rate-time" data-field="time">cargando…</span>
       </div>
       <div class="rate-value num" data-field="result">—</div>
-      <div class="rate-meta num">
-        <div><span>Compra</span><b data-field="buy">—</b><span class="hint" data-field="buy-res"></span></div>
-        <div><span>Promedio</span><b data-field="avg">—</b></div>
-        <div><span>Venta</span><b data-field="sell">—</b><span class="hint" data-field="sell-res"></span></div>
+      <div class="rate-meta num" role="group" aria-label="Cotización usada">
+        <button class="rate-opt" type="button" data-which="buy" aria-pressed="false"><span>Compra</span><b data-field="buy">—</b></button>
+        <button class="rate-opt" type="button" data-which="avg" aria-pressed="true"><span>Promedio</span><b data-field="avg">—</b></button>
+        <button class="rate-opt" type="button" data-which="sell" aria-pressed="false"><span>Venta</span><b data-field="sell">—</b></button>
       </div>
       <div class="err" data-field="err" hidden></div>
     </article>
@@ -323,10 +359,10 @@
         <span class="rate-time" data-field="time">cargando…</span>
       </div>
       <div class="rate-value num" data-field="result">—</div>
-      <div class="rate-meta num">
-        <div><span>Compra</span><b data-field="buy">—</b><span class="hint" data-field="buy-res"></span></div>
-        <div><span>Promedio</span><b data-field="avg">—</b></div>
-        <div><span>Venta</span><b data-field="sell">—</b><span class="hint" data-field="sell-res"></span></div>
+      <div class="rate-meta num" role="group" aria-label="Cotización usada">
+        <button class="rate-opt" type="button" data-which="buy" aria-pressed="false"><span>Compra</span><b data-field="buy">—</b></button>
+        <button class="rate-opt" type="button" data-which="avg" aria-pressed="true"><span>Promedio</span><b data-field="avg">—</b></button>
+        <button class="rate-opt" type="button" data-which="sell" aria-pressed="false"><span>Venta</span><b data-field="sell">—</b></button>
       </div>
       <div class="err" data-field="err" hidden></div>
     </article>
@@ -405,6 +441,7 @@ function loadState() {
 
 const state = loadState();
 const errors = { oficial: null, blue: null };
+const mode = { oficial: "avg", blue: "avg" };
 const $ = id => document.getElementById(id);
 const field = (key, name) => document.querySelector(`#card-${key} [data-field="${name}"]`);
 
@@ -495,12 +532,10 @@ function render() {
     field(key, "buy").textContent = "$ " + fmt2.format(r.buy);
     field(key, "sell").textContent = "$ " + fmt2.format(r.sell);
     field(key, "avg").textContent = "$ " + fmt2.format(rateOf(r));
-    field(key, "buy-res").textContent = `${CURRENCIES[to].sym} ${fmt2.format(convert(amount, r, "buy"))}`;
-    field(key, "sell-res").textContent = `${CURRENCIES[to].sym} ${fmt2.format(convert(amount, r, "sell"))}`;
     field(key, "time").textContent = r.time;
     field(key, "kind").textContent = r.kind;
     field(key, "kind").href = r.link;
-    field(key, "result").textContent = `${CURRENCIES[to].sym} ${fmt2.format(convert(amount, r))}`;
+    field(key, "result").textContent = `${CURRENCIES[to].sym} ${fmt2.format(convert(amount, r, mode[key]))}`;
   }
 
   const { oficial, blue } = state.rates;
@@ -542,6 +577,15 @@ function press(k) {
   if (k === "clear") return setRaw("0");
 }
 
+function selectMode(key, which) {
+  mode[key] = which;
+  for (const opt of document.querySelectorAll(`#card-${key} .rate-opt`)) {
+    opt.setAttribute("aria-pressed", String(opt.dataset.which === which));
+  }
+  haptic();
+  render();
+}
+
 function haptic(ms = 6) {
   if (navigator.vibrate) navigator.vibrate(ms);
 }
@@ -560,7 +604,8 @@ function swap() {
     raw = state.memo.from;
   } else {
     const r = state.rates.oficial || state.rates.blue;
-    raw = r ? toRaw(convert(amountOf(state.raw), r)) : state.raw;
+    const key = state.rates.oficial ? "oficial" : "blue";
+    raw = r ? toRaw(convert(amountOf(state.raw), r, mode[key])) : state.raw;
     memo = { from: state.raw, to: raw, dir: next };
   }
   state.reversed = next;
@@ -584,7 +629,7 @@ async function copyResult(key) {
   const r = state.rates[key];
   if (!r) return;
   const [, to] = currencies();
-  const text = fmt2.format(convert(amountOf(state.raw), r));
+  const text = fmt2.format(convert(amountOf(state.raw), r, mode[key]));
   try {
     await navigator.clipboard.writeText(text);
     haptic();
@@ -694,10 +739,12 @@ for (const key of Object.keys(SOURCES)) {
   const card = $(`card-${key}`);
   card.addEventListener("click", e => {
     if (e.target.closest("a")) return;
+    const opt = e.target.closest(".rate-opt");
+    if (opt) return selectMode(key, opt.dataset.which);
     copyResult(key);
   });
   card.addEventListener("keydown", e => {
-    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
     e.stopPropagation();
     copyResult(key);
@@ -707,6 +754,26 @@ for (const key of Object.keys(SOURCES)) {
 $("swap").addEventListener("click", swap);
 $("clear").addEventListener("click", () => { haptic(); press("clear"); });
 $("refresh").addEventListener("click", refresh);
+
+const THEME_KEY = "peso-blue:theme";
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("theme-color").content = theme === "dark" ? "#0f1115" : "#f2f4f7";
+  $("theme").setAttribute("aria-label", theme === "dark" ? "Usar tema claro" : "Usar tema oscuro");
+}
+
+$("theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  haptic();
+  applyTheme(next);
+});
+darkQuery.addEventListener("change", e => {
+  if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? "dark" : "light");
+});
+applyTheme(document.documentElement.dataset.theme);
 bindKeypad();
 render();
 refresh();
