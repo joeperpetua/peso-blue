@@ -5,8 +5,9 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY --chown=node:node server.js index.html sw.js manifest.webmanifest ./
-COPY --chown=node:node icons ./icons
+COPY --chown=root:root server.js index.html sw.js manifest.webmanifest ./
+COPY --chown=root:root icons ./icons
+RUN chmod -R u=rwX,go=rX /app
 
 USER node
 
